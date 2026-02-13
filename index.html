@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="km">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>❤️HAPPY VALENTINE DAY ❤️</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+      <div class="gateCard">
+        <div class="gateTop">
+          <span class="gatePill">Private</span>
+          <span class="gateHint">Happy Valentine day for my girlfriend</span>
+        </div>
+
+        <h2 id="gateTitle" class="gateTitle">បងធ្វើជូនអូនជាពិសេស</h2>
+        <p class="gateDesc">សាត​ សុជាតិ</p>
+        <form id="gateForm" class="gateForm" autocomplete="off">
+          <label class="gateLabel" for="gateInput">Password: Anniversiry day</label>
+          <input
+            id="gateInput"
+            class="gateInput"
+            type="password"
+            inputmode="numeric"
+            placeholder="DD/MM/YYYY"
+            autocomplete="off"
+            aria-describedby="gateError"
+            required
+          />
+          <button class="btn btn-yes gateBtn" type="submit">Enter</button>
+          <p id="gateError" class="gateError" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+
+    <main class="app" aria-label="Valentine page">
+      <section class="card" aria-label="Valentine card">
+        <h1 id="question" class="question">អូនស្រឡាញ់បងទេ​ ❤️?</h1>
+
+        <div class="buttons" role="group" aria-label="Answer buttons">
+          <div class="btnWrap">
+            <button id="yesBtn" class="btn btn-yes" type="button">ព្រម ❤️</button>
+            <button id="noBtn" class="btn btn-no" type="button">មិនព្រម</button>
+          </div>
+        </div>
+
+        <figure class="stage" aria-label="Character image">
+          <img
+            id="catImg"
+            class="cat"
+            src="assets/one.gif"
+            alt="រូបភាពគួរឱ្យស្រលាញ់"
+            draggable="false"
+          />
+        </figure>
+
+        <div id="videoWrap" class="videoWrap" hidden>
+          <audio
+            id="yesVideo"
+            class="yesVideo"
+            preload="metadata"
+            loop
+          ></audio>
+          <button id="soundHint" class="soundHint" type="button" hidden>
+            ចុចដើម្បីឲ្យមានសំឡេង
+          </button>
+        </div>
+
+        <div id="afterYes" class="afterYes is-active" hidden>
+          <div class="afterYesTitle">រីករាយថ្ងៃ Valentine ❤️</div>
+
+          <div id="carousel" class="carousel" hidden>
+            <div class="carouselFrame">
+              <img id="carouselImg" class="carouselImg" alt="Memories" />
+            </div>
+            <div class="carouselDots" aria-hidden="true"></div>
+          </div>
+
+          <button id="openLetter" class="letterCard" type="button" aria-haspopup="dialog">
+            <span class="letterFx" aria-hidden="true">
+              <span class="env">
+                <span class="paper"></span>
+                <span class="envBack"></span>
+                <span class="envFront"></span>
+                <span class="envFlap"></span>
+                <span class="stamp" aria-hidden="true"></span>
+              </span>
+            </span>
+            <span class="letterCardTop">សំបុត្រ💌</span>
+            <span class="letterCardBottom">បងផ្ញើជូនអូន</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <div
+      id="letterModal"
+      class="letterModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="letterTitle"
+      hidden
+    >
+      <div class="letterSheet" role="document">
+        <button id="closeLetter" class="letterClose" type="button" aria-label="Close">×</button>
+        <h2 id="letterTitle" class="letterTitle">រីករាយថ្ងៃ Valentine អូនសម្លាញ់❤️</h2>
+        <div class="letterBody">
+          <p>
+            ថ្ងៃ Valentine នេះ បងគ្រាន់តែចង់ប្រាប់អូនថា ពេលមានអូននៅក្បែរ ធ្វើឲ្យជីវិតបងមានន័យជាងមុន
+            រាល់ថ្ងៃដែលបងភ្ញាក់ឡើង បងតែងតែនឹក អូនជាជីវិតរបស់បង អូនធ្វើឲ្យបេះដូងបងកក់ក្តៅ
+            ធ្វើឲ្យថ្ងៃធម្មតាក្លាយជាថ្ងៃពិសេស ហើយធ្វើឲ្យបងចង់ក្លាយជាមនុស្សល្អជាងមុនសម្រាប់អូន
+            បងស្រឡាញ់អូន មិនមែនត្រឹមតែថ្ងៃ Valentine ទេ ប៉ុន្តែស្រឡាញ់អូនរាល់ថ្ងៃ រាល់ម៉ោង រាល់វិនាទី
+            ស្នាមញញឹមអូន ជាអ្វីដែលបងចង់ការពារ ពេលអូនសប្បាយ បងក៏សប្បាយ ពេលអូននឿយហត់ បងចង់នៅក្បែរថែអូន
+            អូនគឺជាមនុស្សដែលធ្វើឲ្យបងមានកម្លាំងចិត្ត ធ្វើឲ្យបងជឿលើក្ដីស្រឡាញ់ពិត បងសន្យាថា
+            នឹងព្យាយាមថែរក្សា ការពារ និងស្រឡាញ់អូនឲ្យបានល្អបំផុត តាមដែលបងអាចធ្វើបាន មិនថាថ្ងៃល្អ ថ្ងៃពិបាក
+            បងក៏នៅក្បែរអូនជានិច្ច ហើយបងមិនទាន់អ្វីផ្តល់ឲអូនទេ តែបងស្រឡាញ់អូនណាស់
+            សូមឲ្យក្ដីស្រឡាញ់របស់យើង កាន់តែរឹងមាំ កាន់តែផ្អែមល្ហែម ហើយនៅជាមួយគ្នាយូរអង្វែង
+            អូនជាមនុស្សពិសេសបំផុតសម្រាប់បង ហើយបងពិតជាស្រឡាញ់អូនខ្លាំងណាស់ Happy Valentine’s Day អូនសម្លាញ់ 💖
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
