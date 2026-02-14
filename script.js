@@ -32,6 +32,7 @@ const LETTER_LIVE_EMOJIS = ["✨", "💖", "💌", "🌸", "💕"];
 const LETTER_INNER_EMOJIS = ["✨", "💗", "💖", "💕", "💌"];
 let emojiRainBoost = 1;
 let emojiBoostTimers = [];
+let isPageVisible = !document.hidden;
 
 function clamp(n, min, max) {
   return Math.max(min, Math.min(max, n));
@@ -86,6 +87,19 @@ function clearEmojiBoostTimers() {
   emojiBoostTimers = [];
 }
 
+function setAnimationPaused(paused) {
+  document.body.classList.toggle("is-paused", paused);
+}
+
+function setupVisibilityHandling() {
+  const onVisibilityChange = () => {
+    isPageVisible = !document.hidden;
+    setAnimationPaused(!isPageVisible);
+  };
+  document.addEventListener("visibilitychange", onVisibilityChange, { passive: true });
+  onVisibilityChange();
+}
+
 function setEmojiRainBoost(boost) {
   emojiRainBoost = clamp(boost, 1, 2.8);
   initEmojiRain(emojiRainBoost);
@@ -93,6 +107,7 @@ function setEmojiRainBoost(boost) {
 
 function setupLetterLiveFx(letterEl, afterYes) {
   if (!letterEl) return;
+  const perf = getPerfProfile();
 
   const reduceMotion =
     typeof window.matchMedia === "function" &&
@@ -105,7 +120,7 @@ function setupLetterLiveFx(letterEl, afterYes) {
     layer.className = "letterLive";
     layer.setAttribute("aria-hidden", "true");
 
-    const sparkCount = 12;
+    const sparkCount = scaledCount(12, 6, 12, perf.factor || 1);
     for (let i = 0; i < sparkCount; i += 1) {
       const spark = document.createElement("i");
       spark.className = "letterSpark";
@@ -136,7 +151,7 @@ function setupLetterLiveFx(letterEl, afterYes) {
   letterEl.addEventListener("click", triggerBoost);
 
   const popOne = () => {
-    if (!document.body || !afterYes || afterYes.hidden) return;
+    if (!isPageVisible || !document.body || !afterYes || afterYes.hidden) return;
     const rect = letterEl.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
@@ -161,7 +176,7 @@ function setupLetterLiveFx(letterEl, afterYes) {
     window.setTimeout(() => pop.remove(), dur + 80);
   };
 
-  const timer = window.setInterval(popOne, 520);
+  const timer = window.setInterval(popOne, perf.lowSpec ? 760 : 520);
   letterEl.dataset.liveTimer = String(timer);
 }
 
@@ -241,6 +256,7 @@ function initEmojiRain(intensity = emojiRainBoost) {
   const rainFactor = perf.reducedMotion ? 0.45 : perf.factor;
   const emojiCount = scaledCount(Math.round((vw / 18) * intensity), 16, 86, rainFactor);
   const photoCount = scaledCount(Math.round((vw / 46) * intensity), 7, 32, rainFactor);
+  const frag = document.createDocumentFragment();
 
   for (let i = 0; i < emojiCount; i += 1) {
     const el = document.createElement("span");
@@ -264,7 +280,7 @@ function initEmojiRain(intensity = emojiRainBoost) {
     el.style.setProperty("--op", op);
     el.style.setProperty("--rot", `${rot}deg`);
 
-    container.appendChild(el);
+    frag.appendChild(el);
   }
 
   for (let i = 0; i < photoCount; i += 1) {
@@ -290,8 +306,9 @@ function initEmojiRain(intensity = emojiRainBoost) {
     el.style.setProperty("--rot", `${rot}deg`);
     el.style.backgroundImage = `url("${src}")`;
 
-    container.appendChild(el);
+    frag.appendChild(el);
   }
+  container.appendChild(frag);
 }
 
 function initRoseBloom() {
@@ -484,6 +501,7 @@ function initValentine() {
   let carouselIndex = 0;
   let carouselTimer = null;
   let letterInnerTimer = null;
+  let preloadedCarousel = false;
 
   const stopLetterInnerLiveFx = () => {
     if (letterInnerTimer) {
@@ -495,6 +513,7 @@ function initValentine() {
 
   const setupLetterInnerLiveFx = () => {
     if (!letterSheet || !letterBody) return null;
+    const perf = getPerfProfile();
     let layer = letterSheet.querySelector(".letterInnerLive");
     if (layer) return layer;
 
@@ -502,7 +521,7 @@ function initValentine() {
     layer.className = "letterInnerLive";
     layer.setAttribute("aria-hidden", "true");
 
-    const sparks = 14;
+    const sparks = scaledCount(14, 7, 14, perf.factor || 1);
     for (let i = 0; i < sparks; i += 1) {
       const spark = document.createElement("i");
       spark.className = "letterInnerSpark";
@@ -519,7 +538,12 @@ function initValentine() {
   };
 
   const spawnLetterInnerPop = () => {
-    if (!letterModal || letterModal.hidden || !letterModal.classList.contains("is-active")) return;
+    if (
+      !isPageVisible ||
+      !letterModal ||
+      letterModal.hidden ||
+      !letterModal.classList.contains("is-active")
+    ) return;
     const layer = setupLetterInnerLiveFx();
     if (!layer) return;
 
@@ -539,6 +563,7 @@ function initValentine() {
   };
 
   const startLetterInnerLiveFx = () => {
+    const perf = getPerfProfile();
     const reduceMotion =
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduceMotion || !letterSheet) return;
@@ -547,7 +572,7 @@ function initValentine() {
     letterSheet.classList.add("live-inner-active");
     spawnLetterInnerPop();
     if (letterInnerTimer) window.clearInterval(letterInnerTimer);
-    letterInnerTimer = window.setInterval(spawnLetterInnerPop, 440);
+    letterInnerTimer = window.setInterval(spawnLetterInnerPop, perf.lowSpec ? 700 : 440);
   };
 
   if (soundHint && yesVideo) {
@@ -670,6 +695,16 @@ function initValentine() {
     }
 
     setCarouselIndex(0);
+    if (!preloadedCarousel) {
+      preloadedCarousel = true;
+      CAROUSEL_IMAGES.forEach((src) => {
+        const img = new Image();
+        img.src = src;
+        if (typeof img.decode === "function") {
+          img.decode().catch(() => {});
+        }
+      });
+    }
 
     if (carouselTimer) window.clearInterval(carouselTimer);
     carouselTimer = window.setInterval(() => {
@@ -781,6 +816,7 @@ function initValentine() {
 
 function spawnHearts(count) {
   const { vw, vh } = getViewport();
+  const frag = document.createDocumentFragment();
 
   for (let i = 0; i < count; i += 1) {
     const heart = document.createElement("span");
@@ -795,14 +831,16 @@ function spawnHearts(count) {
     heart.style.setProperty("--y", `${y}px`);
     heart.style.setProperty("--s", `${s}px`);
     heart.style.setProperty("--d", `${d}ms`);
-    document.body.appendChild(heart);
+    frag.appendChild(heart);
 
     window.setTimeout(() => heart.remove(), d + 80);
   }
+  document.body.appendChild(frag);
 }
 
 function spawnFloaters(count) {
   const { vw, vh } = getViewport();
+  const frag = document.createDocumentFragment();
 
   for (let i = 0; i < count; i += 1) {
     const floater = document.createElement("span");
@@ -824,10 +862,11 @@ function spawnFloaters(count) {
     floater.style.setProperty("--dx", `${dx}px`);
     floater.style.setProperty("--r", `${r}deg`);
     floater.style.backgroundImage = `url("${src}")`;
-    document.body.appendChild(floater);
+    frag.appendChild(floater);
 
     window.setTimeout(() => floater.remove(), d + 90);
   }
+  document.body.appendChild(frag);
 }
 
 function celebrateBurst() {
@@ -925,6 +964,7 @@ function setupGateThenStart() {
 }
 
 setupGateThenStart();
+setupVisibilityHandling();
 initEmojiRain();
 initSideFlowers();
 initRoseBloom();

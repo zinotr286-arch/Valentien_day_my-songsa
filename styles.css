@@ -58,6 +58,9 @@ body {
   align-items: center;
   overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 button,
@@ -520,6 +523,7 @@ select {
   display: grid;
   justify-items: center;
   gap: clamp(10px, 2.6vw, 14px);
+  contain: layout paint;
 }
 
 body.intro .card {
@@ -671,6 +675,8 @@ body.intro .stage {
   max-width: 100%;
   display: block;
   filter: drop-shadow(0 16px 26px rgba(80, 10, 30, 0.15));
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 .videoWrap {
@@ -817,6 +823,8 @@ body.intro .stage {
   transition:
     opacity 360ms ease,
     transform 360ms ease;
+  backface-visibility: hidden;
+  transform: translateZ(0) scale(1.01);
 }
 
 .carouselImg.is-active {
@@ -1224,6 +1232,23 @@ body.intro .stage {
   opacity: 0;
   transition: opacity 300ms ease;
   pointer-events: none;
+}
+
+body.is-paused .emojiRainEmoji,
+body.is-paused .emojiRainPhoto,
+body.is-paused .sideFlower,
+body.is-paused .roseBloomItem,
+body.is-paused .heart,
+body.is-paused .floater,
+body.is-paused .letterSpark,
+body.is-paused .letterInnerSpark,
+body.is-paused .letterInnerPop,
+body.is-paused .letterLivePop,
+body.is-paused .env,
+body.is-paused .envFlap,
+body.is-paused .paper,
+body.is-paused .stamp {
+  animation-play-state: paused !important;
 }
 
 .letterModal[hidden] {
