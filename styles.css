@@ -1642,6 +1642,33 @@ body.letter-open {
   }
 }
 
+body.perf-lite .gate,
+body.perf-lite .gateCard,
+body.perf-lite .card,
+body.perf-lite .letterSheet {
+  backdrop-filter: none;
+}
+
+body.perf-lite .sideFlower,
+body.perf-lite .roseBloomItem,
+body.perf-lite .emojiRainEmoji,
+body.perf-lite .emojiRainPhoto,
+body.perf-lite .videoGlow {
+  filter: none;
+}
+
+body.perf-lite .roseHead,
+body.perf-lite .rosePetal,
+body.perf-lite .letterSpark,
+body.perf-lite .letterInnerSpark {
+  animation-duration: calc(var(--d, 2s) * 1.35);
+}
+
+body.perf-minimal .sideFlowers,
+body.perf-minimal .roseBloom {
+  display: none;
+}
+
 @media (min-width: 900px) {
   .cat {
     width: 360px;

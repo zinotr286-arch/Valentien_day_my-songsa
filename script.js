@@ -57,9 +57,9 @@ function getPerfProfile() {
   const lowSpec = (deviceMemory > 0 && deviceMemory <= 4) || (cpuCores > 0 && cpuCores <= 4);
 
   let factor = 1;
-  if (coarsePointer) factor *= 0.85;
-  if (smallScreen) factor *= 0.8;
-  if (lowSpec) factor *= 0.72;
+  if (coarsePointer) factor *= 0.75;
+  if (smallScreen) factor *= 0.7;
+  if (lowSpec) factor *= 0.6;
   if (reducedMotion) factor = 0;
 
   return {
@@ -74,6 +74,14 @@ function getPerfProfile() {
       getViewport().vw < 360 ||
       getViewport().vh < 560,
   };
+}
+
+function applyPerformanceMode() {
+  if (!document.body) return;
+  const perf = getPerfProfile();
+  const perfLite = perf.coarsePointer || perf.smallScreen || perf.lowSpec;
+  document.body.classList.toggle("perf-lite", perfLite);
+  document.body.classList.toggle("perf-minimal", perf.minimalDecor);
 }
 
 function scaledCount(base, min, max, factor) {
@@ -176,7 +184,7 @@ function setupLetterLiveFx(letterEl, afterYes) {
     window.setTimeout(() => pop.remove(), dur + 80);
   };
 
-  const timer = window.setInterval(popOne, perf.lowSpec ? 760 : 520);
+  const timer = window.setInterval(popOne, perf.lowSpec ? 1100 : 760);
   letterEl.dataset.liveTimer = String(timer);
 }
 
@@ -253,9 +261,9 @@ function initEmojiRain(intensity = emojiRainBoost) {
   container.textContent = "";
 
   const { vw } = getViewport();
-  const rainFactor = perf.reducedMotion ? 0.45 : perf.factor;
-  const emojiCount = scaledCount(Math.round((vw / 18) * intensity), 16, 86, rainFactor);
-  const photoCount = scaledCount(Math.round((vw / 46) * intensity), 7, 32, rainFactor);
+  const rainFactor = perf.reducedMotion ? 0.32 : perf.factor * (perf.lowSpec ? 0.6 : 1);
+  const emojiCount = scaledCount(Math.round((vw / 18) * intensity), 10, 72, rainFactor);
+  const photoCount = scaledCount(Math.round((vw / 46) * intensity), 4, 24, rainFactor);
   const frag = document.createDocumentFragment();
 
   for (let i = 0; i < emojiCount; i += 1) {
@@ -502,6 +510,7 @@ function initValentine() {
   let carouselTimer = null;
   let letterInnerTimer = null;
   let preloadedCarousel = false;
+  let letterLiveFxInitialized = false;
 
   const stopLetterInnerLiveFx = () => {
     if (letterInnerTimer) {
@@ -572,7 +581,13 @@ function initValentine() {
     letterSheet.classList.add("live-inner-active");
     spawnLetterInnerPop();
     if (letterInnerTimer) window.clearInterval(letterInnerTimer);
-    letterInnerTimer = window.setInterval(spawnLetterInnerPop, perf.lowSpec ? 700 : 440);
+    letterInnerTimer = window.setInterval(spawnLetterInnerPop, perf.lowSpec ? 980 : 620);
+  };
+
+  const ensureLetterLiveFx = () => {
+    if (letterLiveFxInitialized || !openLetter || !afterYes) return;
+    setupLetterLiveFx(openLetter, afterYes);
+    letterLiveFxInitialized = true;
   };
 
   if (soundHint && yesVideo) {
@@ -642,7 +657,6 @@ function initValentine() {
 
   if (openLetter && letterModal) {
     openLetter.addEventListener("click", playLetterEffectThenOpen);
-    setupLetterLiveFx(openLetter, afterYes);
   }
 
   if (closeLetter && letterModal) {
@@ -785,6 +799,7 @@ function initValentine() {
       afterYes.classList.remove("is-active");
       window.requestAnimationFrame(() => {
         afterYes.classList.add("is-active");
+        ensureLetterLiveFx();
       });
     }
     if (yesVideo) {
@@ -965,6 +980,7 @@ function setupGateThenStart() {
 
 setupGateThenStart();
 setupVisibilityHandling();
+applyPerformanceMode();
 initEmojiRain();
 initSideFlowers();
 initRoseBloom();
@@ -974,6 +990,7 @@ let noButtonResizeTimer = null;
 window.addEventListener("resize", () => {
   if (sideFlowersResizeTimer) window.clearTimeout(sideFlowersResizeTimer);
   sideFlowersResizeTimer = window.setTimeout(() => {
+    applyPerformanceMode();
     initSideFlowers();
     initEmojiRain();
     initRoseBloom();
@@ -991,6 +1008,7 @@ window.addEventListener("resize", () => {
 
 window.addEventListener("orientationchange", () => {
   window.setTimeout(() => {
+    applyPerformanceMode();
     initSideFlowers();
     initEmojiRain();
     initRoseBloom();
